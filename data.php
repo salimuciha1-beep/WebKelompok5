@@ -3,19 +3,17 @@ session_start();
 require_once 'cek_login.php';
 require_once 'koneksi.php';
 
-// Mengambil pesan notifikasi
 $pesan = $_SESSION['pesan'] ?? '';
 $tipe_pesan = $_SESSION['tipe_pesan'] ?? '';
 
-// Menghapus pesan setelah diambil
 unset($_SESSION['pesan']);
 unset($_SESSION['tipe_pesan']);
 
-// Batasi tipe alert Bootstrap agar aman
 $allowed_alerts = ['success', 'danger', 'warning', 'info'];
 $alert_class = in_array($tipe_pesan, $allowed_alerts, true) ? $tipe_pesan : 'info';
 
-// Mengambil data obat dari database
+$nama_user = $_SESSION['user']['nama'] ?? $_SESSION['users']['nama'] ?? 'Pengguna';
+
 $query = mysqli_query(
     $koneksi,
     "SELECT * FROM obat ORDER BY id DESC"
@@ -33,9 +31,9 @@ $query = mysqli_query(
     <div class="container mt-5 mb-5">
         <div class="card shadow">
             <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">Data Obat Apotek</h4>
+                <h4 class="mb-0">Data Apotek</h4>
                 <div>
-                    <span class="me-2">Halo, <?= htmlspecialchars($_SESSION['users']['nama'] ?? 'Pengguna') ?></span>
+                    <span class="me-2">Halo, <?= htmlspecialchars($nama_user) ?></span>
                     <form action="logout.php" method="POST" class="d-inline">
                         <button type="submit" class="btn btn-light btn-sm">Keluar</button>
                     </form>
@@ -66,7 +64,6 @@ $query = mysqli_query(
                     </div>
                 </div>
 
-                <!-- Grafik Ringkasan Stok per Kategori -->
                 <div class="card mb-3 border-success-subtle">
                     <div class="card-body py-2">
                         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -85,7 +82,7 @@ $query = mysqli_query(
                             <tr>
                                 <th style="width: 60px;">No</th>
                                 <th class="kolom-sort" data-sort="kode" style="cursor:pointer" title="Klik untuk mengurutkan">Kode &#8597;</th>
-                                <th class="kolom-sort" data-sort="nama" style="cursor:pointer" title="Klik untuk mengurutkan">Nama Obat &#8597;</th>
+                                <th class="kolom-sort" data-sort="nama" style="cursor:pointer" title="Klik untuk mengurutkan">Nama &#8597;</th>
                                 <th class="kolom-sort" data-sort="kategori" style="cursor:pointer" title="Klik untuk mengurutkan">Kategori &#8597;</th>
                                 <th class="kolom-sort" data-sort="harga" style="cursor:pointer" title="Klik untuk mengurutkan">Harga &#8597;</th>
                                 <th class="kolom-sort" data-sort="stok" style="cursor:pointer" title="Klik untuk mengurutkan">Stok &#8597;</th>
@@ -105,18 +102,29 @@ $query = mysqli_query(
                                     data-kategori="<?= htmlspecialchars(strtolower($obat['kategori'])) ?>"
                                     data-harga="<?= (float)$obat['harga'] ?>"
                                     data-stok="<?= (int)$obat['stok'] ?>">
-                                    <td><?= $no++ ?></td>
-                                    <td><?= htmlspecialchars($obat['kode_obat']) ?></td>
-                                    <td><?= htmlspecialchars($obat['nama_obat']) ?></td>
-                                    <td><?= htmlspecialchars($obat['kategori']) ?></td>
-                                    <td>Rp <?= number_format((float)$obat['harga'], 0, ',', '.') ?></td>
-                                    <td>
+
+                                    <td><?= $no++ ?></td>                                                  <!-- 1. No -->
+                                    <td><?= htmlspecialchars($obat['kode_obat']) ?></td>                   <!-- 2. Kode -->
+                                    <td><?= htmlspecialchars($obat['nama_obat']) ?></td>                   <!-- 3. Nama -->
+                                    <td><?= htmlspecialchars($obat['kategori']) ?></td>                    <!-- 4. Kategori -->
+                                    <td>Rp <?= number_format((float)$obat['harga'], 0, ',', '.') ?></td>   <!-- 5. Harga -->
+
+                                    <td>                                                                   <!-- 6. Stok -->
                                         <?= (int)$obat['stok'] ?>
-                                        <?php if ((int)$obat['stok'] <= 10): ?>
-                                            <span class="badge text-bg-danger">Menipis</span>
+                                        <?php if ((int)$obat['stok'] <= 0): ?>
+                                            <span class="badge text-bg-danger">Habis</span>
+                                        <?php elseif ((int)$obat['stok'] <= 10): ?>
+                                            <span class="badge text-bg-warning">Menipis</span>
                                         <?php endif; ?>
+                                        <form action="proses_stok.php" method="POST" class="d-flex gap-1 mt-1">
+                                            <input type="hidden" name="id" value="<?= (int)$obat['id'] ?>">
+                                            <input type="number" name="jumlah" value="1" min="1"
+                                                   class="form-control form-control-sm" style="width:70px" aria-label="Jumlah">
+                                            <button type="submit" name="aksi" value="keluar" class="btn btn-outline-danger btn-sm">Keluar</button>
+                                        </form>
                                     </td>
-                                    <td>
+
+                                    <td>                                                                   <!-- 7. Aksi -->
                                         <a href="proses_edit.php?id=<?= (int)$obat['id'] ?>" class="btn btn-warning btn-sm">Edit</a>
                                         <button type="button"
                                                 class="btn btn-danger btn-sm"
@@ -146,7 +154,6 @@ $query = mysqli_query(
         </div>
     </div>
 
-    <!-- Modal Konfirmasi Hapus Bootstrap -->
     <div class="modal fade" id="modalHapus" tabindex="-1" aria-labelledby="labelModalHapus" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -172,7 +179,6 @@ $query = mysqli_query(
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
     (function () {
-        // Isi data modal saat tombol Hapus diklik
         var modalHapus = document.getElementById('modalHapus');
         if (modalHapus) {
             modalHapus.addEventListener('show.bs.modal', function (event) {
@@ -182,7 +188,6 @@ $query = mysqli_query(
             });
         }
 
-        // Filter, Sorting, dan Grafik Chart.js
         var cari = document.getElementById('cari');
         var kat  = document.getElementById('filterKategori');
         var tbody = document.querySelector('table tbody');

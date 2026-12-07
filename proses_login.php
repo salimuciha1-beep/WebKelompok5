@@ -22,7 +22,6 @@ if ($username === '' || $password === '') {
     kembali_ke_login('Username dan password wajib diisi.', $username);
 }
 
-// Ambil user berdasarkan username (prepared statement)
 $stmt = mysqli_prepare($koneksi, "SELECT id, nama, password FROM users WHERE username = ?");
 mysqli_stmt_bind_param($stmt, "s", $username);
 mysqli_stmt_execute($stmt);

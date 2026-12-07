@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $_SESSION = [];
 session_destroy();
 
-// Mulai session baru hanya untuk pesan flash
 session_start();
 $_SESSION['pesan'] = 'Anda telah keluar.';
 $_SESSION['tipe_pesan'] = 'success';

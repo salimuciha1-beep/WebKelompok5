@@ -15,7 +15,6 @@ $harga    = trim($_POST['harga'] ?? '');
 $stok     = trim($_POST['stok'] ?? '');
 $kategori_valid = ['Obat bebas', 'Vitamin', 'Perawatan luka', 'Alat kesehatan'];
 
-// Fungsi bantu: simpan pesan + isian lama, lalu kembali ke form
 function kembali_ke_form($pesan) {
     $_SESSION['pesan'] = $pesan;
     $_SESSION['tipe_pesan'] = 'danger';
@@ -23,8 +22,6 @@ function kembali_ke_form($pesan) {
     header("Location: index.php");
     exit;
 }
-
-// Validasi sisi server
 if ($kode === '' || $nama === '' || $kategori === '' || $harga === '' || $stok === '') {
     kembali_ke_form('Semua isian wajib diisi.');
 }
@@ -40,7 +37,6 @@ if (!ctype_digit($harga) || !ctype_digit($stok)) {
 $harga = (int)$harga;
 $stok  = (int)$stok;
 
-// Cek kode obat ganda
 $stmt = mysqli_prepare($koneksi, "SELECT id FROM obat WHERE kode_obat = ?");
 mysqli_stmt_bind_param($stmt, "s", $kode);
 mysqli_stmt_execute($stmt);
@@ -51,7 +47,6 @@ if ($ada) {
     kembali_ke_form('Kode obat sudah terdaftar. Gunakan kode lain.');
 }
 
-// Simpan data
 $stmt = mysqli_prepare(
     $koneksi,
     "INSERT INTO obat (kode_obat, nama_obat, kategori, harga, stok) VALUES (?, ?, ?, ?, ?)"

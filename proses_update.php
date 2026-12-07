@@ -24,7 +24,6 @@ if (!ctype_digit((string)$id)) {
 }
 $id = (int)$id;
 
-// Fungsi bantu: simpan pesan + isian lama, lalu kembali ke form edit
 function kembali_ke_edit($pesan, $id) {
     $_SESSION['pesan'] = $pesan;
     $_SESSION['tipe_pesan'] = 'danger';
@@ -33,7 +32,6 @@ function kembali_ke_edit($pesan, $id) {
     exit;
 }
 
-// Validasi sisi server
 if ($kode === '' || $nama === '' || $kategori === '' || $harga === '' || $stok === '') {
     kembali_ke_edit('Semua isian wajib diisi.', $id);
 }
@@ -49,7 +47,6 @@ if (!ctype_digit($harga) || !ctype_digit($stok)) {
 $harga = (int)$harga;
 $stok  = (int)$stok;
 
-// Cek kode ganda pada obat lain (selain dirinya sendiri)
 $stmt = mysqli_prepare($koneksi, "SELECT id FROM obat WHERE kode_obat = ? AND id <> ?");
 mysqli_stmt_bind_param($stmt, "si", $kode, $id);
 mysqli_stmt_execute($stmt);
@@ -60,7 +57,6 @@ if ($ada) {
     kembali_ke_edit('Kode obat sudah dipakai obat lain. Gunakan kode lain.', $id);
 }
 
-// Simpan perubahan
 $stmt = mysqli_prepare(
     $koneksi,
     "UPDATE obat SET kode_obat = ?, nama_obat = ?, kategori = ?, harga = ?, stok = ? WHERE id = ?"

@@ -24,7 +24,6 @@ function kembali_ke_register($pesan) {
     exit;
 }
 
-// Validasi sisi server
 if ($nama === '' || $username === '' || $password === '' || $konfirmasi === '') {
     kembali_ke_register('Semua isian wajib diisi.');
 }
@@ -40,8 +39,6 @@ if (strlen($password) < 6) {
 if ($password !== $konfirmasi) {
     kembali_ke_register('Konfirmasi password tidak sama.');
 }
-
-// Cek username ganda
 $stmt = mysqli_prepare($koneksi, "SELECT id FROM users WHERE username = ?");
 if (!$stmt) {
     kembali_ke_register('Terjadi kesalahan sistem saat memeriksa username.');
@@ -56,7 +53,6 @@ if ($ada) {
     kembali_ke_register('Username sudah dipakai. Gunakan username lain.');
 }
 
-// Simpan dengan password yang di-hash
 $hash = password_hash($password, PASSWORD_DEFAULT);
 $stmt = mysqli_prepare($koneksi, "INSERT INTO users (nama, username, password) VALUES (?, ?, ?)");
 if (!$stmt) {

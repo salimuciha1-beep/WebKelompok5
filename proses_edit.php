@@ -12,7 +12,6 @@ if (!ctype_digit((string)$id)) {
 }
 $id = (int)$id;
 
-// Ambil data lama
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM obat WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "i", $id);
 mysqli_stmt_execute($stmt);
@@ -26,7 +25,6 @@ if (!$obat) {
     exit;
 }
 
-// Jika update gagal, pakai isian terakhir pengguna
 $pesan = $_SESSION['pesan'] ?? '';
 $tipe_pesan = $_SESSION['tipe_pesan'] ?? '';
 if (isset($_SESSION['old'])) {
